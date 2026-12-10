@@ -658,9 +658,9 @@ function paint(){
  initialD.style.opacity=String(1-monogramOut);
  initialM.style.opacity=String(1-monogramOut);
  initialAmp.style.opacity=String(1-monogramOut);
- initialD.style.transform=`translate3d(${-12*monogramOut}px,${-8*monogramOut}px,0) scale(${1-.05*monogramOut})`;
- initialM.style.transform=`translate3d(${12*monogramOut}px,${-8*monogramOut}px,0) scale(${1-.05*monogramOut})`;
- initialAmp.style.transform=`translateY(${-7*monogramOut}px)`;
+ initialD.style.transform='translate3d(0,0,0)';
+ initialM.style.transform='translate3d(0,0,0)';
+ initialAmp.style.transform='translate3d(0,0,0)';
 
  // First reveal the full names. Then Dais blooms into a daisy while Merin becomes a butterfly.
  const nameReveal=ease(.18,.43,p);
@@ -669,7 +669,7 @@ function paint(){
  const flightFade=ease(.62,.79,p);
 
  names.style.opacity=String(nameReveal);
- names.style.transform=`translateY(calc(-43% + ${(1-nameReveal)*16}px))`;
+ names.style.transform='translateY(-43%)';
  nameEyebrow.style.opacity=String(nameReveal*(1-flightFade));
  heroDate.style.opacity=String(nameReveal*(1-flightFade));
 
