@@ -408,11 +408,15 @@
 @media(max-width:680px){
  html{scroll-behavior:smooth}
  body{overflow-x:hidden}
- .intro-sequence{min-height:150vh}
+ .hero-mobile-scroll-anchor{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+ .intro-sequence{height:200svh;min-height:200svh}
+ .intro-stage{position:sticky;top:0;height:100svh;min-height:500px}
+ .initials{inset:0;height:100%;transform:none}
+ .name-reveal{top:50%;transform:translateY(-50%)}
  .initial{font-size:clamp(6.2rem,27vw,9.5rem)}
  .initial-amp{font-size:1.8rem}
  .name-reveal h1{font-size:clamp(2.6rem,11vw,4.4rem);gap:7px}
- .name-daisy{width:clamp(76px,22vw,108px);height:clamp(76px,22vw,108px)}
+ .name-daisy{left:34%;width:clamp(76px,22vw,108px);height:clamp(76px,22vw,108px)}
  #flightButterfly{width:38px;height:38px}
  .page-shell{width:calc(100% - 36px);max-width:520px}
  .section-head h2,.story-copy h2{font-size:clamp(2rem,9vw,3rem)}
@@ -481,6 +485,7 @@
 </div>
 <header class="hero intro-sequence" id="top">
  <div class="intro-stage">
+  <div class="hero-mobile-scroll-anchor" aria-hidden="true"></div>
   <div class="initials" aria-label="D and M">
    <span class="initial initial-d" id="initialD">D</span>
    <span class="initial-amp" id="initialAmp">&</span>
@@ -669,21 +674,21 @@ function paint(){
  const flightFade=ease(.62,.79,p);
 
  names.style.opacity=String(nameReveal);
- names.style.transform='translateY(-43%)';
+ names.style.transform='translateY(-50%)';
  nameEyebrow.style.opacity=String(nameReveal*(1-flightFade));
  heroDate.style.opacity=String(nameReveal*(1-flightFade));
 
  nameDais.style.opacity=String(nameReveal*(1-flowerBloom));
- nameDais.style.transform=`translateY(${-8*flowerBloom}px) scale(${1-.04*flowerBloom})`;
+ nameDais.style.transform=`scale(${1-.04*flowerBloom})`;
  nameMerin.style.opacity=String(nameReveal*(1-flowerBloom));
  nameAmp.style.opacity=String(nameReveal*(1-flowerBloom));
  nameAmp.style.transform=`scale(${1-.18*flowerBloom})`;
- nameMerin.style.transform=`translateY(${-8*flowerBloom}px) scale(${1-.04*flowerBloom})`;
+ nameMerin.style.transform=`scale(${1-.04*flowerBloom})`;
 
  // Daisy blooms exactly where the word "Dais" was.
  daisy.style.opacity=String(nameReveal*flowerBloom);
  daisy.classList.toggle('is-bloomed',flowerBloom>.08);
- daisy.style.transform=`translate(-50%,-50%) translateY(${(1-flowerBloom)*10}px) scale(${.2+.8*flowerBloom}) rotate(${18-18*flowerBloom}deg)`;
+ daisy.style.transform=`translate(-50%,-50%) scale(${.2+.8*flowerBloom}) rotate(${18-18*flowerBloom}deg)`;
 
  // Continuous scroll-guided flight through every invitation section.
  // Waypoints are attached to the actual page elements. The butterfly begins
@@ -727,7 +732,9 @@ function paint(){
    if(p<.96){
      // Initial flight from the M to the first daisy.
      const t=ease(.60,.96,p);
-     const sx=window.innerWidth*.68, sy=window.innerHeight*.48;
+     const merinRect=nameMerin.getBoundingClientRect();
+     const sx=merinRect.left+merinRect.width*.50;
+     const sy=merinRect.top+merinRect.height*.50;
      x=sx+(heroPoint.x-sx)*t;
      y=sy+(heroPoint.y-window.scrollY-sy)*t-Math.sin(t*Math.PI)*12;
      angle=-10+Math.sin(t*Math.PI*2)*8;
@@ -764,7 +771,7 @@ function paint(){
  butterfly.style.opacity=String(opacity);
  butterfly.style.transform=`translate3d(${x-butterfly.offsetWidth/2}px,${y-butterfly.offsetHeight/2}px,0) rotate(${angle}deg) scale(1)`;
 
- cue.style.opacity=String(1-ease(.02,.19,p));
+ cue.style.opacity=String(1-ease(.94,1,p));
  caption.style.opacity=String(ease(.10,.25,p)*(1-nameReveal));
  pending=false;
 }
@@ -887,7 +894,6 @@ const calendarButton=document.getElementById('saveCalendar');
 if(calendarButton){
  calendarButton.addEventListener('click',()=>{
   const eventTitle='Wedding Ceremony - Merin & Dais';
-  const description='Together with God\'s Grace. Wedding ceremony of Merin & Dais.';
   const location="St. Mary's Church, Narakkal";
   const ics=[
    'BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Merin and Dais//Wedding Invitation//EN',
@@ -896,7 +902,6 @@ if(calendarButton){
    'DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,''),
    'DTSTART:20270110T060000Z','DTEND:20270110T070000Z',
    'SUMMARY:'+eventTitle,
-   'DESCRIPTION:'+description,
    'LOCATION:'+location,
    'STATUS:CONFIRMED','END:VEVENT','END:VCALENDAR'
   ].join('\r\n');
