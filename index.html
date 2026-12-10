@@ -193,7 +193,7 @@
  .initials{gap:14px}
  .initial{font-size:clamp(7.2rem,30vw,10rem)}
  .initial-amp{font-size:2rem;margin:0}
- .name-daisy{left:34%;width:76px;height:76px}
+ .name-daisy{left:34%;width:76px;height:76px;max-width:76px;max-height:76px}
  .name-reveal h1{font-size:clamp(3.2rem,13vw,5rem);gap:6px}
  .couple-photo-section{padding-top:10px;padding-bottom:52px}
 }
@@ -406,18 +406,23 @@
 
 /* Mobile-first refinements: most guests will open this invitation on phones. */
 @media(max-width:680px){
- html{scroll-behavior:smooth}
- body{overflow-x:hidden}
+ html{width:100%;max-width:100vw;overflow-x:clip!important;scroll-behavior:smooth}
+ body{width:100%;max-width:100vw;overflow-x:clip!important;position:relative}
+ main,section,.intro-stage,.date-feature-inner,.location-card,.person-layout,.portrait-placeholder{min-width:0;max-width:100%}
+ img,svg{max-width:100%}
  .hero-mobile-scroll-anchor{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
- .intro-sequence{height:200svh;min-height:200svh}
- .intro-stage{position:sticky;top:0;height:100svh;min-height:500px}
- .initials{inset:0;height:100%;transform:none}
+ .intro-sequence{height:300svh;min-height:300svh}
+ .intro-stage{position:sticky;top:0;height:100svh;min-height:500px;z-index:2}
+ .date-feature{width:100%;margin-top:-50svh;position:relative;z-index:1}
+ .date-feature-inner{width:100%;max-width:100%;overflow:hidden}
+ .date-line{width:100%;max-width:100%;min-width:0}
+ .initials{inset:0;width:100%;height:100%;transform:none}
  .name-reveal{top:50%;transform:translateY(-50%)}
  .initial{font-size:clamp(6.2rem,27vw,9.5rem)}
  .initial-amp{font-size:1.8rem}
  .name-reveal h1{font-size:clamp(2.6rem,11vw,4.4rem);gap:7px}
  .name-daisy{left:34%;width:clamp(76px,22vw,108px);height:clamp(76px,22vw,108px)}
- #flightButterfly{width:38px;height:38px}
+ #flightButterfly{width:38px;height:38px;max-width:38px;max-height:38px}
  .page-shell{width:calc(100% - 36px);max-width:520px}
  .section-head h2,.story-copy h2{font-size:clamp(2rem,9vw,3rem)}
  .story{grid-template-columns:1fr;gap:26px}
@@ -435,7 +440,8 @@
  .date-month{font-size:clamp(1.65rem,7vw,2.55rem);letter-spacing:.06em;padding:0 5px}
  .date-year{font-size:clamp(2rem,8vw,3rem)}
  .date-time{font-size:.72rem;letter-spacing:.2em}
- .calendar-button,.map-link{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+ .calendar-button,.map-link{max-width:100%;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+ .calendar-button{white-space:normal;text-align:center}
  .location-card{grid-template-columns:1fr;padding:25px 18px;gap:20px}
  .map-qr{width:150px;height:150px}
  .closing{padding:65px 18px 78px}
@@ -443,12 +449,16 @@
  .footer{font-size:.58rem;letter-spacing:.09em}
 }
 @media(max-width:380px){
+ .initials{gap:8px}
+ .initial{font-size:clamp(5.8rem,26vw,8.5rem)}
  .name-reveal h1{font-size:clamp(2.25rem,10.5vw,3rem)}
  .date-month{font-size:1.55rem}
  .date-day{font-size:2.55rem}
  .date-year{font-size:1.9rem}
  .ceremony-layout{grid-template-columns:.75fr 1.25fr}
  .church-art-reference{max-width:125px}
+ .couple-photo-frame{width:100%;max-width:100%;box-sizing:border-box}
+ .couple-photo-image{width:100%;max-width:100%;height:clamp(260px,68vw,420px)}
 }
 
 /* Location link: make the pin the visual cue and accent it separately. */
@@ -649,6 +659,7 @@ const daisy=document.getElementById('nameDaisyFlower');
 const cue=document.getElementById('scrollCue');
 const caption=document.getElementById('sequenceCaption');
 const butterfly=document.getElementById('flightButterfly');
+const introStage=document.querySelector('.intro-stage');
 const clamp=v=>Math.max(0,Math.min(1,v));
 const ease=(a,b,v)=>{const t=clamp((v-a)/(b-a));return t*t*(3-2*t);};
 let pending=false;
@@ -659,7 +670,7 @@ function paint(){
  const p=clamp(-rect.top/scrollable);
 
  // The monogram is the only content on the first screen.
- const monogramOut=ease(.02,.25,p);
+ const monogramOut=ease(.00,.18,p);
  initialD.style.opacity=String(1-monogramOut);
  initialM.style.opacity=String(1-monogramOut);
  initialAmp.style.opacity=String(1-monogramOut);
@@ -668,25 +679,33 @@ function paint(){
  initialAmp.style.transform='translate3d(0,0,0)';
 
  // First reveal the full names. Then Dais blooms into a daisy while Merin becomes a butterfly.
- const nameReveal=ease(.18,.43,p);
- const flowerBloom=ease(.48,.76,p);
- const butterflyFlight=ease(.67,.96,p);
- const flightFade=ease(.62,.79,p);
+ const nameReveal=ease(.18,.36,p);
+ const flowerBloom=ease(.38,.58,p);
+ const flowerFadeOut=ease(.82,.96,p);
+ const butterflyFlight=ease(.58,.82,p);
+ const flightFade=ease(.58,.68,p);
+ const dateReveal=ease(.82,.96,p);
+
+ if(introStage && window.innerWidth<=680){
+   introStage.style.opacity=String(1-flowerFadeOut);
+ }else if(introStage){
+   introStage.style.opacity='1';
+ }
 
  names.style.opacity=String(nameReveal);
  names.style.transform='translateY(-50%)';
  nameEyebrow.style.opacity=String(nameReveal*(1-flightFade));
  heroDate.style.opacity=String(nameReveal*(1-flightFade));
 
- nameDais.style.opacity=String(nameReveal*(1-flowerBloom));
+ nameDais.style.opacity=String(nameReveal*(1-flowerBloom)*(1-flowerFadeOut));
  nameDais.style.transform=`scale(${1-.04*flowerBloom})`;
- nameMerin.style.opacity=String(nameReveal*(1-flowerBloom));
- nameAmp.style.opacity=String(nameReveal*(1-flowerBloom));
+ nameMerin.style.opacity=String(nameReveal*(1-flowerBloom)*(1-flowerFadeOut));
+ nameAmp.style.opacity=String(nameReveal*(1-flowerBloom)*(1-flowerFadeOut));
  nameAmp.style.transform=`scale(${1-.18*flowerBloom})`;
  nameMerin.style.transform=`scale(${1-.04*flowerBloom})`;
 
  // Daisy blooms exactly where the word "Dais" was.
- daisy.style.opacity=String(nameReveal*flowerBloom);
+ daisy.style.opacity=String(nameReveal*flowerBloom*(1-flowerFadeOut));
  daisy.classList.toggle('is-bloomed',flowerBloom>.08);
  daisy.style.transform=`translate(-50%,-50%) scale(${.2+.8*flowerBloom}) rotate(${18-18*flowerBloom}deg)`;
 
@@ -770,6 +789,15 @@ function paint(){
  }
  butterfly.style.opacity=String(opacity);
  butterfly.style.transform=`translate3d(${x-butterfly.offsetWidth/2}px,${y-butterfly.offsetHeight/2}px,0) rotate(${angle}deg) scale(1)`;
+
+ const dateSection=document.getElementById('date');
+ if(dateSection && window.innerWidth<=680){
+   dateSection.style.opacity=String(dateReveal);
+   dateSection.style.transform=`translateY(${24*(1-dateReveal)}px)`;
+ }else if(dateSection){
+   dateSection.style.opacity='1';
+   dateSection.style.transform='translateY(0)';
+ }
 
  cue.style.opacity=String(1-ease(.94,1,p));
  caption.style.opacity=String(ease(.10,.25,p)*(1-nameReveal));
