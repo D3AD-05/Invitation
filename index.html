@@ -441,7 +441,7 @@
  .date-year{font-size:clamp(2rem,8vw,3rem)}
  .date-time{font-size:.72rem;letter-spacing:.2em}
  .calendar-button,.map-link{max-width:100%;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
- .calendar-button{white-space:normal;text-align:center}
+ .calendar-button{white-space:normal;text-align:center;text-decoration:none}
  .location-card{grid-template-columns:1fr;padding:25px 18px;gap:20px}
  .map-qr{width:150px;height:150px}
  .closing{padding:65px 18px 78px}
@@ -536,7 +536,7 @@
     <span class="date-year" id="dateYear" data-final="2027">2026</span>
    </div>
    <div class="date-time">AT 11:30 AM</div>
-   <button class="calendar-button" id="saveCalendar" type="button">Save to calendar</button>
+   <a class="calendar-button" id="saveCalendar" href="Merin-and-Dais-Wedding.ics" download="Merin-and-Dais-Wedding.ics">Save to calendar</a>
    <p class="calendar-note">Add the celebration to your calendar</p>
   </div>
  </section>
@@ -918,17 +918,6 @@ if('IntersectionObserver' in window){
  dateObserver.observe(dateSection);
 }else{revealWeddingDate();}
 
-const calendarButton=document.getElementById('saveCalendar');
-if(calendarButton){
- calendarButton.addEventListener('click',()=>{
-  const link=document.createElement('a');
-  link.href='Merin-and-Dais-Wedding.ics';
-  link.download='Merin-and-Dais-Wedding.ics';
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
- });
-}
 </script>
 </body>
 </html>
